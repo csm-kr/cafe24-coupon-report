@@ -1,0 +1,12 @@
+__pycache__/
+*.py[cod]
+.DS_Store
+.venv/
+.local/
+output/
+runs/
+reports/
+evidence/
+.env
+.env.*
+!.env.example

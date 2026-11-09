@@ -1,0 +1,44 @@
+{
+  "period": [
+    "2026-10-01",
+    "2026-10-31"
+  ],
+  "shop_name": "샘플 마켓",
+  "totals": {
+    "issued": 5322,
+    "used": 263,
+    "usage_rate_pct": 4.941751,
+    "orders": 218,
+    "original_amount": 11085500,
+    "paid_amount": 10093550
+  },
+  "categories": {
+    "프로모션": {
+      "issued": 3220,
+      "used": 46,
+      "usage_rate_pct": 1.428571,
+      "orders": 46,
+      "original_amount": 2944500,
+      "paid_amount": 2698550
+    },
+    "신규가입": {
+      "issued": 2100,
+      "used": 217,
+      "usage_rate_pct": 10.333333,
+      "orders": 172,
+      "original_amount": 8141000,
+      "paid_amount": 7395000
+    },
+    "검증용": {
+      "issued": 2,
+      "used": 0,
+      "usage_rate_pct": 0.0,
+      "orders": 0,
+      "original_amount": 0,
+      "paid_amount": 0
+    }
+  },
+  "coupon_definitions_with_issues": 9,
+  "capture_window": "가상 데이터 · 재현용 고정 시각",
+  "html_sha256": "0e014e5983d05b4114bca09310d198448c521c62ada1111f550080f9ab812338"
+}
