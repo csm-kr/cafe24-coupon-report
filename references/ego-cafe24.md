@@ -1,18 +1,24 @@
-# Aside에서 확인한 Cafe24 조회 절차
+# ego lite로 하는 Cafe24 조회 절차
 
 ## 연결
 
-`aside guide`와 필요 시 `aside guide repl`이 현재 CLI 계약이다. `aside skills list`에 Cafe24 전용 내장 스킬이 있으면 먼저 확인한다. 가이드를 복제하거나 브라우저 프로필·탭 ID를 고정하지 않는다.
+`ego-browser skill`이 출력하는 사용 안내가 현재 CLI 계약이다. 안내 끝의 `[ego-browser:skill] end of guide` 줄까지 읽는다. 가이드를 복제하거나 브라우저 프로필·task space ID·탭 ID를 고정하지 않는다.
 
 ```bash
-aside repl --account <실제 계정> --json 'console.log(await listBrowserTabs())'
+ego-browser nodejs <<'EOF'
+const task = await taskSpace("Cafe24 쿠폰 보고서");
+const page = task.page("p1");
+await page.goto("<사용자가 알려 준 Cafe24 관리자 주소>");
+console.log({ taskSpaceId: task.spaceId, url: await page.url() });
+console.log(await page.snapshot());
+EOF
 ```
 
-해당 탭을 `attachBrowserTab(targetId)`로 연결하고 `snapshot(page, {interactive:true})`로 읽는다. 열린 관리자 탭은 Cafe24 관리자 URL과 주문·상품·프로모션 메뉴 등으로 확인한다. `eclogin.cafe24.com` 로그인 화면만으로 다른 도메인의 관리자 세션까지 로그아웃됐다고 단정하지 않는다.
+ego lite의 task space는 사용자의 로그인된 브라우저 프로필을 쓴다. 그래서 사용자가 ego lite에서 Cafe24에 로그인해 두었다면 새 공간에서도 관리자 화면이 열린다. 관리자 화면은 Cafe24 관리자 URL과 주문·상품·프로모션 메뉴 등으로 확인한다. `eclogin.cafe24.com` 로그인 화면만으로 다른 도메인의 관리자 세션까지 로그아웃됐다고 단정하지 않는다. 로그인이 정말 필요하면 `task.handOff()`로 넘기고, 사용자가 완료하면 `takeOverTaskSpace(id)`로 같은 공간을 재개한다. 사용자가 공간을 조작하는 동안에는 멈추고 기다린다.
 
-Aside 에이전트 실행이 계정 재로그인 경고로 진행되지 않더라도 REPL의 기존 브라우저 연결은 작동할 수 있다. REPL이 작동하면 그대로 수행한다. 동작 중인 Aside 에이전트와 REPL이 같은 탭을 동시에 조작하지 않게 한다.
+`ego-browser nodejs`는 호출할 때마다 새 Node.js 프로세스에서 돈다. task space와 Page 이름(`p1` 등)은 남지만 JavaScript 변수는 남지 않으므로, 스크립트마다 첫 줄에서 `await taskSpace(<taskSpaceId>)`로 공간을 다시 잡는다. 파일을 읽고 쓸 때는 절대 경로를 쓰고, 셸 환경 변수는 전달되지 않는다.
 
-로컬 실행 폴더를 새로 만들고 원본 근거와 완성 HTML을 구분한다. 반복 DOM 추출은 `scripts/aside_capture.py`로 실행하면 코드·시각·CLI 결과를 보관할 수 있다. 고객 식별정보가 보이는 원본 스냅샷은 보고서에 넣지 않는다.
+로컬 실행 폴더를 새로 만들고 원본 근거와 완성 HTML을 구분한다. 반복 DOM 추출은 `scripts/ego_capture.py --file <스크립트.js> --output <근거.json>`으로 실행하면 코드·시각·출력을 보관할 수 있다. 고객 식별정보가 보이는 원본 스냅샷은 보고서에 넣지 않는다.
 
 ## 쿠폰 목록
 
@@ -36,7 +42,7 @@ UI에서 **프로모션 → 쿠폰 관리 → 쿠폰 발급/조회**로 이동�
 
 쿠폰 행의 **조회**로 들어간다. `쿠폰 정보`에 표시된 전체 발급·사용 수는 누적값이며, 검색 기간에 한정된 값으로 오인하지 않는다.
 
-관찰한 검색 필드는 `#issue_start_date`, `#issue_end_date`, `select[name="coupon_status"]`, 페이지 크기는 `#eListCount`였다. 날짜 입력은 readonly여서 `fill()`이 실패했다. 기본 최근 1개월 조회에는 **1개월** 링크를 누르고 실제 날짜 값이 요청 기간과 일치하는지 확인한다. 다른 기간이면 달력 UI로 설정한다. 날짜 입력의 value만 바꿔 조회가 적용됐다고 가정하지 않는다.
+관찰한 검색 필드는 `#issue_start_date`, `#issue_end_date`, `select[name="coupon_status"]`, 페이지 크기는 `#eListCount`였다. 날짜 입력은 readonly라 값을 직접 채우지 않는다. 기본 최근 1개월 조회에는 **1개월** 링크를 누르고 실제 날짜 값이 요청 기간과 일치하는지 확인한다. 다른 기간이면 달력 UI로 설정한다. 날짜 입력의 value만 바꿔 조회가 적용됐다고 가정하지 않는다.
 
 날짜를 적용한 후 검색한다. 필터를 바꾸거나 페이지 크기를 바꾸면 새 스냅샷과 필드 값으로 상태를 확인한다. 이전 UI의 발급/사용 표 열은 다음 순서였다.
 
@@ -44,7 +50,7 @@ UI에서 **프로모션 → 쿠폰 관리 → 쿠폰 발급/조회**로 이동�
 체크박스 / 아이디 / 고객명 / 회원그룹 / 발급일자 / 사용일자 / 주문번호 / 사용여부
 ```
 
-분석에는 뒤의 네 필드만 추출한다. `사용` 필터의 관찰된 값은 `U`, 전체는 `empty`였다. CSS 선택자와 옵션은 현재 화면에서 재확인한다. 일부 Aside 버전의 role locator는 `evaluateAll()`이나 combobox의 표시 이름을 지원하지 않았다. 이때 새 스냅샷 ref 또는 실제 DOM에서 확인한 CSS 선택자를 사용한다.
+분석에는 뒤의 네 필드만 추출한다. `사용` 필터의 관찰된 값은 `U`, 전체는 `empty`였다. CSS 선택자와 옵션은 현재 화면에서 재확인한다. ego-browser는 Playwright가 아니므로 `locator()`·`getByRole()`·`evaluateAll()`을 쓰지 않는다. 새 스냅샷 ref나 실제 DOM에서 확인한 CSS 선택자를 쓰고, 표 행의 대량 추출은 `page.evaluate()`로 한다. 선택 상자는 `page.selectOption(selector, { label })`로 표시 이름을 고를 수 있다.
 
 기간 내 생성된 쿠폰의 누적 발급 수를 기간 발급 수로 사용할 수 있는 조건은 다음과 같다: **보고 종료가 현재 조회 시점이고**, 해당 쿠폰의 생성일부터 조회일까지가 모두 요청 기간 안에 있어야 한다. 종료일이 과거이면 생성일이 기간 안에 있더라도 누적값을 사용하지 않는다.
 
@@ -72,4 +78,4 @@ UI에서 **프로모션 → 쿠폰 관리 → 쿠폰 발급/조회**로 이동�
 - 쿠폰명 요약과 회차별 상세, 유형 필터, 검색 빈 결과, 정렬이 실제로 작동함.
 - 모바일에서 본문이 화면 밖으로 밀리지 않고 넓은 표만 가로 스크롤됨.
 
-HTML은 CSS·JS·데이터를 내부에 포함한다. Aside에서 파일 URL이 막히면 결과 폴더를 `127.0.0.1`에 임시 제공해 확인하고 직접 시작한 서버만 정리한다. 외부 게시나 공유 서비스 업로드는 이 스킬에 포함되지 않는다.
+HTML은 CSS·JS·데이터를 내부에 포함한다. 결과 폴더를 `127.0.0.1`에 임시 제공해 ego lite에서 확인하고, 직접 시작한 서버만 정리한다. 외부 게시나 공유 서비스 업로드는 이 스킬에 포함되지 않는다.

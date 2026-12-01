@@ -1,8 +1,8 @@
-# Cafe24 쿠폰 보고서 · Aside
+# Cafe24 쿠폰 보고서 · ego lite
 
-[![Tests](https://github.com/csm-kr/cafe24-coupon-report-aside/actions/workflows/test.yml/badge.svg)](https://github.com/csm-kr/cafe24-coupon-report-aside/actions/workflows/test.yml)
+[![Tests](https://github.com/csm-kr/cafe24-coupon-report/actions/workflows/test.yml/badge.svg)](https://github.com/csm-kr/cafe24-coupon-report/actions/workflows/test.yml)
 
-**Aside에 로그인된 Cafe24 관리자에서 쿠폰 발급·실사용·주문금액을 확인하고, 검색 가능한 HTML 보고서를 만드는 Codex 스킬입니다.**
+**ego lite에 로그인된 Cafe24 관리자에서 쿠폰 발급·실사용·주문금액을 확인하고, 검색 가능한 HTML 보고서를 만드는 Codex 스킬입니다.**
 
 쿠폰명별 요약, 발급 회차별 상세, 프로모션 일정별 표를 제공합니다. 같은 주문에 쿠폰이 여러 장 사용돼도 전체 주문금액은 주문번호로 중복을 제거합니다.
 
@@ -12,15 +12,17 @@
 
 ## 1. 설치
 
-필요한 환경은 Codex의 로컬 스킬 기능, Aside 브라우저·CLI, Python 3.10 이상입니다. Python 코드는 표준 라이브러리만 사용합니다. 사용 흐름은 macOS·Linux 기준입니다.
+필요한 환경은 Codex의 로컬 스킬 기능, ego lite 브라우저와 `ego-browser` CLI, Python 3.10 이상입니다. Python 코드는 표준 라이브러리만 사용합니다. 사용 흐름은 macOS·Linux 기준입니다.
 
 ```bash
-git clone https://github.com/csm-kr/cafe24-coupon-report-aside.git
-cd cafe24-coupon-report-aside
+git clone https://github.com/csm-kr/cafe24-coupon-report.git
+cd cafe24-coupon-report
 python3 scripts/install_skill.py
 ```
 
-기본 설치 위치는 `~/.codex/skills/cafe24-coupon-report-aside`입니다. `CODEX_HOME`이 설정돼 있으면 그 아래의 `skills/`를 사용합니다. 설치기는 스킬 실행에 필요한 파일만 복사합니다.
+기본 설치 위치는 `~/.codex/skills/cafe24-coupon-report`입니다. `CODEX_HOME`이 설정돼 있으면 그 아래의 `skills/`를 사용합니다. 설치기는 스킬 실행에 필요한 파일만 복사합니다.
+
+예전 이름(`cafe24-coupon-report-aside`, Aside용)으로 설치했다면 `~/.codex/skills/cafe24-coupon-report-aside` 폴더를 지우고 새로 설치합니다.
 
 기존 설치를 업데이트하려면 다음 명령을 실행합니다. 직접 추가한 파일은 유지하고 관리 대상 파일을 갱신합니다.
 
@@ -30,34 +32,34 @@ python3 scripts/install_skill.py --update
 
 별도 위치를 쓰려면 `--skills-dir <스킬 상위 폴더>`를 지정합니다.
 
-## 2. Aside에서 Cafe24 로그인
+## 2. ego lite에서 Cafe24 로그인
 
-Aside 브라우저에서 사용할 쇼핑몰의 Cafe24 관리자에 로그인합니다. CLI 연결은 다음 명령으로 확인할 수 있습니다.
+ego lite 브라우저에서 사용할 쇼핑몰의 Cafe24 관리자에 로그인합니다. CLI 연결은 다음 명령으로 확인할 수 있습니다.
 
 ```bash
-aside guide
+ego-browser skill
 ```
 
-실행 시 Codex가 열린 관리자 탭과 로그인 상태를 확인합니다. 로그인되어 있으면 조회를 계속하고, 로그인 화면이 표시되면 사용자 로그인을 기다린 뒤 재개합니다. 로그인 계정과 프로필이 여러 개면 실제 관리자 탭이 있는 프로필을 사용합니다.
+실행 시 Codex가 ego lite에 작업 공간(task space)을 열고, 같은 로그인 정보로 Cafe24 관리자에 들어갑니다. 관리자 주소나 몰 ID를 요청에 함께 적으면 바로 시작하고, 없으면 Codex가 묻습니다. 로그인 화면이 표시되면 제어를 사용자에게 넘기고, 로그인을 마치면 같은 공간에서 재개합니다.
 
 ## 3. Codex에서 실행
 
 다음처럼 요청합니다.
 
 ```text
-$cafe24-coupon-report-aside 최근 1개월 쿠폰 성과 보고서 만들어줘.
+$cafe24-coupon-report 최근 1개월 쿠폰 성과 보고서 만들어줘.
 ```
 
 기간을 지정할 수도 있습니다.
 
 ```text
-$cafe24-coupon-report-aside 2026-10-01부터 2026-10-31까지
+$cafe24-coupon-report 2026-10-01부터 2026-10-31까지
 쿠폰별 발급 수, 실사용 수, 사용률, 주문금액과 실결제금액을 HTML 표로 정리해줘.
 ```
 
 기간이 없으면 한국 시간 기준 최근 달력 1개월부터 오늘 조회 시점까지를 사용합니다. 실행 흐름은 다음과 같습니다.
 
-1. Aside의 Cafe24 관리자 연결과 쇼핑몰·기간 확인
+1. ego lite의 Cafe24 관리자 연결과 쇼핑몰·기간 확인
 2. 쿠폰 목록과 기간 내 발급·사용 내역 조회
 3. 사용 주문번호에 총 주문금액·총 실결제금액 연결
 4. 건수·기간·금액 누락과 주문 중복 검사
@@ -114,11 +116,11 @@ python3 -m http.server 8765 --bind 127.0.0.1 --directory docs/demo
 - [생성된 데모 HTML](docs/demo/coupon-report.html)
 - [집계 검증 JSON](docs/demo/coupon-report.validation.json)
 
-HTML에는 CSS·JavaScript·집계 데이터가 포함돼 있어 파일 하나로 열 수 있습니다. Aside에서 파일 URL 접근이 제한될 경우 위처럼 로컬 HTTP로 확인합니다.
+HTML에는 CSS·JavaScript·집계 데이터가 포함돼 있어 파일 하나로 열 수 있습니다. 스킬도 완성한 보고서를 위처럼 로컬 HTTP로 제공해 ego lite에서 확인합니다.
 
 ## 정규화 데이터로 보고서만 생성
 
-스킬은 Codex가 Aside를 제어해 조회하는 작업 흐름입니다. 아래 명령은 이미 수집한 JSON으로 보고서를 만드는 로컬 렌더러이며, Cafe24에 접속해 수집하는 명령은 아닙니다.
+스킬은 Codex가 ego lite를 제어해 조회하는 작업 흐름입니다. 아래 명령은 이미 수집한 JSON으로 보고서를 만드는 로컬 렌더러이며, Cafe24에 접속해 수집하는 명령은 아닙니다.
 
 ```bash
 python3 scripts/build_report.py \
@@ -136,16 +138,16 @@ python3 scripts/build_report.py \
 python3 -m unittest discover -s scripts -p 'test_*.py' -v
 ```
 
-테스트는 주문 중복 제거, 기간 경계, 누락 금액, 미완료 수집, 취소·반품 확인, 설치·업데이트와 재현 가능한 가상 데이터를 검사합니다. GitHub Actions는 Python 3.10·3.13에서 같은 검사를 실행하고 데모 산출물이 최신 코드와 일치하는지 확인합니다.
+테스트는 주문 중복 제거, 기간 경계, 누락 금액, 미완료 수집, 취소·반품 확인, 설치·업데이트, 캡처 도구와 재현 가능한 가상 데이터를 검사합니다. GitHub Actions는 Python 3.10·3.13에서 같은 검사를 실행하고 데모 산출물이 최신 코드와 일치하는지 확인합니다.
 
 | 경로 | 역할 |
 | --- | --- |
 | [SKILL.md](SKILL.md) | Codex가 읽는 실행 절차 |
-| [references/aside-cafe24.md](references/aside-cafe24.md) | 실제 UI 조회 방법과 주의할 집계 차이 |
+| [references/ego-cafe24.md](references/ego-cafe24.md) | 실제 UI 조회 방법과 주의할 집계 차이 |
 | [scripts/build_report.py](scripts/build_report.py) | 정규화 데이터 검증·HTML 생성 |
-| [scripts/aside_capture.py](scripts/aside_capture.py) | Aside REPL 실행과 로컬 근거 보관 |
+| [scripts/ego_capture.py](scripts/ego_capture.py) | ego-browser 스크립트 실행과 로컬 근거 보관 |
 | [scripts/install_skill.py](scripts/install_skill.py) | 필요한 스킬 파일 설치·업데이트 |
 | [scripts/create_demo.py](scripts/create_demo.py) | 가상 입력과 데모 보고서 생성 |
 | [assets/report_template.html](assets/report_template.html) | 보고서 화면과 표·검색·정렬 |
 
-캡처는 Aside에서 실제 데모 HTML을 열어 촬영했습니다. 운영 관리자 화면이나 실제 쇼핑몰 실적은 공개 예시에 사용하지 않았습니다.
+캡처는 실제 데모 HTML을 브라우저에서 열어 촬영했습니다. 운영 관리자 화면이나 실제 쇼핑몰 실적은 공개 예시에 사용하지 않았습니다.

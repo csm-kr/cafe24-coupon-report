@@ -7,11 +7,11 @@ from pathlib import Path
 
 
 ROOT = Path(__file__).resolve().parents[1]
-NAME = "cafe24-coupon-report-aside"
+NAME = "cafe24-coupon-report"
 FILES = (
     "SKILL.md", "agents/openai.yaml", "assets/report_template.html",
-    "references/aside-cafe24.md", "references/data-contract.md",
-    "scripts/aside_capture.py", "scripts/build_report.py", "scripts/test_report.py",
+    "references/ego-cafe24.md", "references/data-contract.md",
+    "scripts/ego_capture.py", "scripts/build_report.py", "scripts/test_report.py",
 )
 
 

@@ -1,4 +1,4 @@
 interface:
-  display_name: "Cafe24 쿠폰 보고서 · Aside"
-  short_description: "Aside 로그인 세션으로 쿠폰 발급·사용·주문금액을 HTML로 분석"
-  default_prompt: "$cafe24-coupon-report-aside를 사용해 Aside에 로그인된 Cafe24의 최근 1개월 쿠폰 발급·사용·주문금액 HTML 보고서를 만들어줘."
+  display_name: "Cafe24 쿠폰 보고서 · ego lite"
+  short_description: "ego lite 로그인 세션으로 쿠폰 발급·사용·주문금액을 HTML로 분석"
+  default_prompt: "$cafe24-coupon-report를 사용해 ego lite에 로그인된 Cafe24의 최근 1개월 쿠폰 발급·사용·주문금액 HTML 보고서를 만들어줘."
